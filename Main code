@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAIVA</title>
+  <style>
+    :root{--bg1:#071021;--accent1:#3b82f6;--accent2:#7c3aed}
+    body {
+      background-color: black;
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      margin: 0;
+    }
+
+    #logo-container {
+      position: relative;
+      opacity: 0;
+      transition: opacity 1s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #daiva-logo {
+      font-size: 68px;
+      font-weight: bold;
+      letter-spacing: 6px;
+      position: relative;
+      display: flex;
+    }
+
+    #daiva-logo span {
+      display: inline-block;
+      animation: wave 2s infinite;
+      animation-timing-function: ease-in-out;
+    }
+    #daiva-logo span:nth-child(1) { animation-delay: 0.1s; }
+    #daiva-logo span:nth-child(2) { animation-delay: 0.2s; }
+    #daiva-logo span:nth-child(3) { animation-delay: 0.3s; }
+    #daiva-logo span:nth-child(4) { animation-delay: 0.4s; }
+    #daiva-logo span:nth-child(5) { animation-delay: 0.5s; }
+
+    @keyframes wave {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    #smart-safe-logo {
+      position: absolute;
+      font-size: 20px;
+      letter-spacing: 2px;
+      bottom: -25px;
+      left: 0;
+      animation: travel 4s linear forwards;
+    }
+
+    @keyframes travel {
+      from { transform: translateX(0px); }
+      to { transform: translateX(240px); }
+    }
+
+    button, .btn, .core, .app-button {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    button:hover, .btn:hover, .core:hover, .app-button:hover, .lang-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+    }
+    button:active, .btn:active, .core:active, .app-button:active, .lang-card:active {
+      transform: translateY(0px);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    #login-page, .language-page, .main-page {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+    
+    .language-page h2, #login-page h2 {
+        animation: title-fade-in 1s ease-out;
+    }
+
+    @keyframes title-fade-in {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .language-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 20px;
+        width: 80%;
+        max-width: 800px;
+        margin-top: 30px;
+    }
+    .lang-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        opacity: 0;
+        animation: pop-in 0.5s ease-out forwards;
+    }
+    .lang-card .lang-en { display: block; font-size: 18px; font-weight: bold; }
+    .lang-card .lang-native { display: block; font-size: 16px; color: #ccc; margin-top: 5px; }
+
+    .input-group {
+        position: relative;
+        margin-bottom: 35px;
+        width: 300px;
+    }
+    .input-group input {
+        width: 100%;
+        border: none;
+        border-bottom: 2px solid #999;
+        background: transparent;
+        color: white;
+        font-size: 18px;
+        padding: 10px 0;
+        outline: none;
+    }
+    .input-group label {
+        position: absolute;
+        top: 10px;
+        left: 0;
+        color: #999;
+        font-size: 18px;
+        pointer-events: none;
+        transition: 0.3s ease all;
+    }
+    .input-group input:focus + label, .input-group input:valid + label {
+        top: -15px;
+        font-size: 14px;
+        color: var(--accent1);
+    }
+    .input-group .bar {
+        position: relative; display: block; width: 100%;
+    }
+    .input-group .bar::before, .input-group .bar::after {
+        content: '';
+        height: 3px;
+        width: 0;
+        bottom: -2px;
+        position: absolute;
+        background: var(--accent1);
+        transition: 0.3s ease all;
+    }
+    .input-group .bar::before { left: 50%; }
+    .input-group .bar::after { right: 50%; }
+    .input-group input:focus ~ .bar::before, .input-group input:focus ~ .bar::after {
+        width: 50%;
+    }
+
+    .form-step {
+        opacity: 0;
+        transform: scale(0.95);
+        transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+    }
+    .form-step.active {
+        display: flex;
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .login-buttons { display: flex; gap: 15px; margin-top: 10px; }
+    #login-page button { background-color: #51565c; }
+    #login-page button:hover { background-color: var(--accent1); }
+
+    #settings-menu {
+      position: absolute;
+      top: 60px;
+      left: 10px;
+      background: rgba(50, 50, 50, 0.9);
+      padding: 10px;
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    #weather-box {
+      position: absolute;
+      bottom: 40px;
+      right: 30px;
+      background-color: rgba(40,40,40,0.8);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      border: 1px solid #555;
+    }
+
+    #home-btn {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1e90ff;
+      border-radius: 50%;
+      padding: 15px 20px;
+      font-size: 18px;
+    }
+
+    #apps-view {
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .app-button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #333;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .app-button img { width: 24px; height: 24px; }
+
+    #apps-view.visible .app-button {
+      animation: pop-in 0.5s ease-out forwards;
+      opacity: 0;
+    }
+    #apps-view.visible .app-button:nth-child(1) { animation-delay: 0.1s; }
+    #apps-view.visible .app-button:nth-child(2) { animation-delay: 0.2s; }
+    #apps-view.visible .app-button:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.8) translateY(0); }
+      to { opacity: 1; transform: scale(1) translateY(-2px); }
+    }
+
+    #clock-container {
+      position: absolute;
+      left: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+    #clock-canvas { width: 150px; height: 150px; }
+    #date-display { margin-top: 10px; font-size: 16px; }
+
+    .panel{width:840px;max-width:95vw;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:24px;border-radius:14px;box-shadow:0 8px 40px rgba(2,6,23,0.6)}
+    .layout{display:flex;gap:20px;margin-top:18px; width: 100%;}
+    .vis{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px;position:relative}
+    .aura{width:240px;height:240px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 30% 30%, rgba(124,58,237,0.12),transparent 20%),radial-gradient(circle at 70% 70%, rgba(59,130,246,0.10),transparent 28%);transition:transform .25s ease}
+    .core{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent1),var(--accent2));font-weight:700;color:white;font-size:16px;border:6px solid rgba(255,255,255,0.04);box-shadow:0 10px 30px rgba(124,58,237,0.12)}
+    body.listening .aura{animation:outerPulse 1.7s infinite ease-out}
+    @keyframes outerPulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(59,130,246,0.24)}70%{transform:scale(1.05);box-shadow:0 0 0 30px rgba(59,130,246,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(59,130,246,0)}}
+    .captions{width:100%;max-width:540px;min-height:72px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.008));border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,0.03)}
+    .caption-line{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);font-size:14px}
+    .caption-interim{color:#cfe8ff;opacity:0.9;font-style:italic}
+    
+    .info-panel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(30, 30, 30, 0.98);
+      padding: 30px;
+      border-radius: 15px;
+      z-index: 20;
+      width: 80%;
+      max-width: 600px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .info-panel h2 { margin-top: 0; }
+    .history-item, .memory-item { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #444; }
+    .history-item span, .memory-item span { display: block; }
+    .history-item .user, .memory-item .key { color: #87cefa; font-weight: bold; }
+    .history-item .ai, .memory-item .value { color: #90ee90; }
+    .history-item .timestamp { font-size: 12px; color: #888; text-align: right; }
+
+    #notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      z-index: 100;
+      display: none;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="notification"></div>
+
+  <div id="logo-container">
+    <div id="daiva-logo">
+        <span>D</span><span>A</span><span>I</span><span>V</span><span>A</span>
+    </div>
+    <div id="smart-safe-logo">SMART AND SAFE</div>
+  </div>
+
+  <div class="language-page" id="language-page">
+    <h2 data-translate="select-language">Select Your Language</h2>
+    <div class="language-grid"></div>
+  </div>
+
+  <div class="login-page" id="login-page">
+    <h2 data-translate="login-mobile">Login with Mobile Number</h2>
+    <div id="user-details-container" class="form-step active">
+        <div class="input-group">
+            <input type="text" id="username" required>
+            <label for="username" data-translate="enter-name">Enter your name</label>
+            <span class="bar"></span>
+        </div>
+        <div class="input-group">
+            <input type="text" id="mobile-number" required>
+            <label for="mobile-number" data-translate="enter-mobile">Enter mobile number</label>
+            <span class="bar"></span>
+        </div>
+    </div>
+    <div id="otp-section-container" class="form-step">
+        <div class="input-group">
+            <input type="text" id="otp-input" required>
+            <label for="otp-input" data-translate="enter-otp">Enter OTP</label>
+            <span class="bar"></span>
+        </div>
+    </div>
+    <div class="login-buttons">
+      <button id="login-btn" onclick="handleLogin()" data-translate="login">Login</button>
+      <button id="skip-btn" onclick="skipLogin()" data-translate="skip">Skip</button>
+    </div>
+  </div>
+
+  <div class="main-page" id="greeting-page">
+    <div id="greeting-logo" style="font-size:59px;"></div>
+  </div>
+
+  <div class="main-page" id="main-page">
+    <div id="history-panel" class="info-panel" style="display: none;">
+      <h2 data-translate="history">Conversation History</h2>
+      <div id="history-content"></div>
+      <button onclick="closePanels()">Close</button>
+    </div>
+    <div id="memory-panel" class="info-panel" style="display: none;">
+      <h2 data-translate="memory">DAIVA's Memory</h2>
+      <div id="memory-content"></div>
+      <button onclick="closePanels()">Close</button>
+    </div>
+    <div id="about-panel" class="info-panel" style="display: none;">
+      <h2 data-translate="about">About DAIVA</h2>
+      <p>DAIVA - Drivers Artificial Intelligence Voice Assistant</p>
+      <p>Created by P. Shashanka and Yousuf Pangal.</p>
+      <p>We are computer science students.</p>
+      <button onclick="closePanels()">Close</button>
+    </div>
+
+    <div id="settings-menu">
+      <button onclick="showPanel('history-panel')" data-translate="history">History</button>
+      <button onclick="showPanel('memory-panel')" data-translate="memory">Memory</button>
+      <button onclick="showPanel('about-panel')" data-translate="about">About</button>
+      <button onclick="clearData()" data-translate="erase-all">Erase All</button>
+      <button onclick="logout()" data-translate="logout">Logout</button>
+    </div>
+
+    <button id="settings-btn" style="position:absolute; top:20px; left:10px;" data-translate="settings">settings</button>
+    <div id="clock-container">
+      <canvas id="clock-canvas" width="150" height="150"></canvas>
+      <div id="date-display"></div>
+    </div>
+
+    <div class="panel" id="panel">
+        <div id="main-daiva-logo" style="font-size:59px; text-align:center; margin-bottom: 20px;">DAIVA</div>
+        <div class="layout">
+            <div class="vis" id="vis">
+                <div class="aura" id="aura">
+                    <div class="core" id="core">Daiva</div>
+                </div>
+                <div class="captions" id="captions" aria-live="polite">
+                    <div class="caption-line" id="finals" data-translate="wake-word-prompt">Say 'Daiva' to activate</div>
+                    <div class="caption-line caption-interim" id="interim" style="display:none"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="weather-box" data-translate="loading-weather">Loading weather...</div>
+    <button id="home-btn" data-translate="home">H O M E</button>
+
+    <div id="apps-view">
+      <div class="app-button" onclick="window.open('https://www.youtube.com','_blank')">
+        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png" alt="YouTube"> <span data-translate="youtube">YouTube</span>
+      </div>
+      <div class="app-button" onclick="window.open('https://www.google.com/maps','_blank')">
+        <img src="https://cdn-icons-png.flaticon.com/512/2991/2991231.png" alt="Maps"> <span data-translate="maps">Maps</span>
+      </div>
+      <div class="app-button" onclick="window.open('https://mail.google.com','_blank')">
+        <img src="https://cdn-icons-png.flaticon.com/512/732/732200.png" alt="Mail"> <span data-translate="mail">Mail</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="translations.js"></script>
+  <script>
+    let idleTimer;
+    let selectedLanguage = 'en-in';
+    let conversationHistory = JSON.parse(localStorage.getItem('daiva_history') || '[]');
+    let memoryFacts = JSON.parse(localStorage.getItem('daiva_memory') || '{}');
+
+    const languages = {
+        'en-in': { en: 'English', native: 'English' },
+        'hi-in': { en: 'Hindi', native: 'हिन्दी' },
+        'te-in': { en: 'Telugu', native: 'తెలుగు' },
+        'ma-in': { en: 'Marathi', native: 'मराठी' },
+        'ta-in': { en: 'Tamil', native: 'தமிழ்' },
+        'kn-in': { en: 'Kannada', native: 'ಕನ್ನಡ' },
+        'ml-in': { en: 'Malayalam', native: 'മലയാളം' },
+        'pa-in': { en: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
+        'ur-in': { en: 'Urdu', native: 'اردو' }
+    };
+
+    window.onload = () => {
+      const logoContainer = document.getElementById('logo-container');
+      logoContainer.style.opacity = 1;
+      setupLanguageGrid();
+      setTimeout(() => {
+        logoContainer.style.opacity = 0;
+        setTimeout(() => {
+          logoContainer.style.display = 'none';
+          document.getElementById('language-page').style.display = 'flex';
+        }, 1000);
+      }, 4000);
+    };
+
+    function setupLanguageGrid() {
+        const grid = document.querySelector('.language-grid');
+        Object.entries(languages).forEach(([code, names], index) => {
+            const card = document.createElement('div');
+            card.className = 'lang-card';
+            card.dataset.lang = code;
+            card.style.animationDelay = `${index * 0.05}s`;
+            card.innerHTML = `<span class="lang-en">${names.en}</span><span class="lang-native">${names.native}</span>`;
+            grid.appendChild(card);
+        });
+        grid.addEventListener('click', (e) => {
+            const card = e.target.closest('.lang-card');
+            if (card) {
+                selectLanguage(card.dataset.lang);
+            }
+        });
+    }
+
+    function selectLanguage(lang) {
+      selectedLanguage = lang;
+      document.getElementById('language-page').style.display = 'none';
+      document.getElementById('login-page').style.display = 'flex';
+      updateTranslations();
+    }
+
+    function updateTranslations() {
+        document.querySelectorAll('[data-translate]').forEach(el => {
+            const key = el.getAttribute('data-translate');
+            const translation = translations[selectedLanguage]?.[key] || translations['en-in'][key];
+            if (translation) {
+                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                    el.placeholder = translation;
+                } else if (el.tagName === 'LABEL') {
+                    el.textContent = translation;
+                } else {
+                    el.textContent = translation;
+                }
+            }
+        });
+    }
+
+    function showNotification(message) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.style.display = 'block';
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3000);
+    }
+
+    function handleLogin() {
+        const userDetails = document.getElementById('user-details-container');
+        const otpSection = document.getElementById('otp-section-container');
+        const loginBtn = document.getElementById('login-btn');
+
+        if (userDetails.classList.contains('active')) {
+            const username = document.getElementById('username').value;
+            const num = document.getElementById('mobile-number').value;
+            if (username.trim() !== "" && num.trim() !== "") {
+                localStorage.setItem('username', username);
+                showNotification("Simulated OTP sent. Please enter '123456'");
+                userDetails.classList.remove('active');
+                otpSection.classList.add('active');
+                loginBtn.textContent = translations[selectedLanguage]?.['verify-otp'] || 'Verify OTP';
+            } else {
+                showNotification("Please enter your name and mobile number");
+            }
+        } else {
+            if (document.getElementById('otp-input').value === '123456') {
+                showGreetingPage();
+            } else {
+                showNotification("Invalid OTP. Please try again.");
+            }
+        }
+    }
+
+    function skipLogin() { showGreetingPage(); }
+
+    function showGreetingPage() {
+      document.getElementById('login-page').style.display = 'none';
+      const greetingPage = document.getElementById('greeting-page');
+      const username = localStorage.getItem('username') || 'Guest';
+      const greetingText = (translations[selectedLanguage]?.['greeting'] || 'HI {username},').replace('{username}', username.toUpperCase());
+      greetingPage.querySelector('#greeting-logo').textContent = greetingText;
+      greetingPage.style.display = 'flex';
+
+      setTimeout(() => {
+        greetingPage.style.display = 'none';
+        showMainPage();
+      }, 2000);
+    }
+
+    function showMainPage() {
+      document.getElementById('main-page').style.display = 'flex';
+      drawClock();
+      updateDate();
+      getWeather();
+      resetIdleTimer();
+      startWakeListener();
+    }
+
+    document.getElementById('settings-btn').onclick = () => {
+      document.getElementById('settings-menu').style.display = 'flex';
+    };
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const finalsEl = document.getElementById('finals');
+    const interimEl = document.getElementById('interim');
+    let recognition = null;
+    let finalTranscript = '';
+    let wakeMode = false;
+
+    function ensureRecognition(){
+      if(!SpeechRecognition) return null;
+      if(recognition) return recognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = selectedLanguage;
+
+      recognition.onstart = () => document.body.classList.add('listening');
+      recognition.onend = () => {
+        document.body.classList.remove('listening');
+        if (wakeMode) {
+          setTimeout(() => { try { recognition.start(); } catch(e){} }, 250);
+        }
+      };
+      recognition.onerror = (e) => console.warn('Speech error', e);
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        for(let i = event.resultIndex; i < event.results.length; ++i){
+          const res = event.results[i];
+          const text = res[0].transcript.toLowerCase().trim();
+
+          if (wakeMode) {
+            if (text.includes('daiva')) {
+              startListening();
+              return;
+            }
+          } else {
+            if(res.isFinal){
+              const userText = res[0].transcript.trim();
+              getAIResponse(userText);
+              setTimeout(startWakeListener, 500);
+            } else {
+              interim += res[0].transcript;
+            }
+          }
+        }
+        if (!wakeMode) {
+          interimEl.style.display = interim ? 'block' : 'none';
+          interimEl.textContent = interim;
+        }
+      };
+      return recognition;
+    }
+
+    function startWakeListener() {
+        wakeMode = true;
+        finalTranscript = '';
+        finalsEl.textContent = translations[selectedLanguage]?.['wake-word-prompt'] || "Say 'Daiva' to activate";
+        interimEl.textContent = "";
+        interimEl.style.display = 'none';
+        const r = ensureRecognition();
+        try { if(!document.body.classList.contains('listening')) r.start(); } catch(e) {}
+    }
+
+    function startListening() {
+        wakeMode = false;
+        const r = ensureRecognition();
+        r.stop();
+        setTimeout(() => {
+            finalTranscript = '';
+            finalsEl.textContent = translations[selectedLanguage]?.['listening-prompt'] || '(Listening for your command...)';
+            try { r.start(); } catch(e) {}
+        }, 300);
+    }
+
+    async function getAIResponse(userText) {
+      const system_prompt = `You are Daiva, a helpful assistant. If the user states a clear fact about themselves (e.g., "my name is...", "my favorite color is...", "I live in..."), you must embed a special command in your response to remember it. The command is: [MEMORIZE: {"key": "fact name", "value": "fact value"}]. For example, if the user says "I live in London", you would include [MEMORIZE: {"key": "location", "value": "London"}]. Always continue the conversation naturally after the command. User's known facts: ${JSON.stringify(memoryFacts)}`;
+      
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=PASTE_YOUR_API_KEY_HERE",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: system_prompt + '\n\nUser: ' + userText }] }] })
+        }
+      );
+      const data = await response.json();
+      let reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I didn’t catch that.";
+      
+      const memoryRegex = / \[MEMORIZE: (\{.*?\})]/;
+      const match = reply.match(memoryRegex);
+      if (match && match[1]) {
+          try {
+              const fact = JSON.parse(match[1]);
+              if(fact.key && fact.value) {
+                  memoryFacts[fact.key] = fact.value;
+                  localStorage.setItem('daiva_memory', JSON.stringify(memoryFacts));
+                  console.log('Memorized:', fact);
+              }
+          } catch (e) { console.error("Failed to parse memory fact:", e); }
+          reply = reply.replace(memoryRegex, '').trim();
+      }
+
+      saveConversation(userText, reply);
+      finalsEl.textContent = reply;
+      interimEl.style.display='none';
+      daivaSpeak(reply);
+    }
+    
+    function saveConversation(userQuery, aiResponse) {
+        conversationHistory.push({ user: userQuery, ai: aiResponse, timestamp: new Date().toISOString() });
+        localStorage.setItem('daiva_history', JSON.stringify(conversationHistory));
+    }
+
+    function daivaSpeak(text) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = selectedLanguage;
+      speechSynthesis.speak(utterance);
+    }
+
+    async function getWeather() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(async pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+          const data = await response.json();
+          const weather = data.current_weather;
+          document.getElementById('weather-box').textContent = `🌡️ ${weather.temperature}°C | 💨 ${weather.windspeed} km/h`;
+        });
+      }
+    }
+
+    function updateDate() { document.getElementById('date-display').textContent = new Date().toLocaleDateString(); }
+    function drawClock() { /* ... clock drawing logic from before ... */ }
+    function resetIdleTimer() { clearTimeout(idleTimer); idleTimer = setTimeout(() => {}, 120000); }
+
+    const homeBtn = document.getElementById('home-btn');
+    const appsView = document.getElementById('apps-view');
+    let homeMode = false;
+
+    homeBtn.onclick = () => {
+      homeMode = !homeMode;
+      const panel = document.getElementById('panel');
+      if (homeMode) {
+        panel.style.display = 'none';
+        document.getElementById('weather-box').style.display = 'none';
+        appsView.style.display = 'flex';
+        appsView.classList.add('visible');
+      } else {
+        appsView.classList.remove('visible');
+        setTimeout(() => {
+            appsView.style.display = 'none';
+            panel.style.display = 'block';
+            document.getElementById('weather-box').style.display = 'block';
+        }, 500);
+      }
+    };
+
+    function clearData() {
+      if (confirm("Are you sure you want to erase all data? This will log you out.")) {
+        logout();
+      }
+    }
+
+    function logout() {
+        localStorage.clear();
+        location.reload();
+    }
+
+    function showPanel(panelId) {
+      closePanels();
+      const panel = document.getElementById(panelId);
+      
+      if (panelId === 'history-panel') {
+          const contentDiv = panel.querySelector('#history-content');
+          contentDiv.innerHTML = conversationHistory.length ? conversationHistory.map(item => 
+              `<div class="history-item">
+                  <span class="user">You: ${item.user}</span>
+                  <span class="ai">Daiva: ${item.ai}</span>
+                  <span class="timestamp">${new Date(item.timestamp).toLocaleString()}</span>
+              </div>`
+          ).join('') : '<p>No history yet.</p>';
+      } else if (panelId === 'memory-panel') {
+          const contentDiv = panel.querySelector('#memory-content');
+          contentDiv.innerHTML = Object.keys(memoryFacts).length ? Object.entries(memoryFacts).map(([key, value]) =>
+              `<div class="memory-item">
+                  <span class="key">${key}:</span>
+                  <span class="value">${value}</span>
+              </div>`
+          ).join('') : '<p>Nothing remembered yet.</p>';
+      }
+      
+      panel.style.display = 'block';
+      document.getElementById('settings-menu').style.display = 'none';
+    }
+
+    function closePanels() {
+      document.querySelectorAll('.info-panel').forEach(p => p.style.display = 'none');
+    }
+    
+    // Redrawing clock logic needs to be complete
+    function drawClock() {
+      const canvas = document.getElementById('clock-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const radius = canvas.height / 2;
+      ctx.translate(radius, radius);
+      
+      const drawHand = (pos, length, width) => {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.moveTo(0, 0);
+        ctx.rotate(pos);
+        ctx.lineTo(0, -length);
+        ctx.stroke();
+        ctx.rotate(-pos);
+      }
+
+      const drawTime = () => {
+        const now = new Date();
+        let hour = now.getHours() % 12;
+        let minute = now.getMinutes();
+        let second = now.getSeconds();
+        
+        ctx.clearRect(-radius, -radius, canvas.width, canvas.height);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.9, 0, 2 * Math.PI);
+        ctx.fillStyle = 'black';
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = radius * 0.05;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.1, 0, 2 * Math.PI);
+        ctx.fillStyle = 'white';
+        ctx.fill();
+
+        ctx.font = radius * 0.15 + "px arial";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        for (let num = 1; num < 13; num++) {
+          let ang = num * Math.PI / 6;
+          ctx.rotate(ang);
+          ctx.translate(0, -radius * 0.75);
+          ctx.rotate(-ang);
+          ctx.fillText(num.toString(), 0, 0);
+          ctx.rotate(ang);
+          ctx.translate(0, radius * 0.75);
+          ctx.rotate(-ang);
+        }
+
+        hour = (hour * Math.PI / 6) + (minute * Math.PI / 360) + (second * Math.PI / 21600);
+        drawHand(hour, radius * 0.5, radius * 0.07);
+        minute = (minute * Math.PI / 30) + (second * Math.PI / 1800);
+        drawHand(minute, radius * 0.8, radius * 0.07);
+        second = (second * Math.PI / 30);
+        drawHand(second, radius * 0.9, radius * 0.02);
+      }
+      setInterval(drawTime, 1000);
+    }
+
+  </script>
+</body>
+</html>
